@@ -1,51 +1,152 @@
-# token
+# 💎 FronLex ($FRLX) — Web3 Token dApp
 
-Welcome to your new token project and to the internet computer development community. By default, creating a new project adds this README and some template files to your project directory. You can edit these template files to customize your project and to include your own code to speed up the development cycle.
+Full-stack cryptocurrency token portal built on the **Internet Computer (ICP)** protocol. Features a custom **Motoko** backend canister, Internet Identity authentication, and a **Web3 dashboard** in React.
 
-To get started, you might want to explore the project directory structure and the default configuration file. Working with this project in your development environment will not affect any production deployment or identity tokens.
+![FronLex dApp UI](./docs/screenshot.jpg)
 
-To learn more before you start working with token, see the following documentation available online:
+---
 
-- [Quick Start](https://sdk.dfinity.org/docs/quickstart/quickstart-intro.html)
-- [SDK Developer Tools](https://sdk.dfinity.org/docs/developers-guide/sdk-guide.html)
-- [Motoko Programming Language Guide](https://sdk.dfinity.org/docs/language-guide/motoko.html)
-- [Motoko Language Quick Reference](https://sdk.dfinity.org/docs/language-guide/language-manual.html)
-- [JavaScript API Reference](https://erxue-5aaaa-aaaab-qaagq-cai.raw.ic0.app)
+## 🚀 Features
 
-If you want to start working on your project right away, you might want to try the following commands:
+- **💎 Custom Token Canister**: Native Motoko token actor with a total supply of **1,000,000,000 $FRLX**.
+- **🚰 On-Demand Token Faucet**: 1-click claim of **10,000 $FRLX** starter tokens for new users with dedicated claim state tracking to prevent duplicate claims.
+- **💸 Instant Token Transfers**: Safe and validated token transfers between Principal IDs with smart controls:
+  - **MAX Button**: Auto-fills full available balance.
+  - **Quick Amount Chips**: Rapid presets (+100, +500, +1,000, +5,000).
+  - **"Send to Self" Helper**: Quick testing helper.
+- **🔍 Real-Time Balance Inspector**: Query the live balance of any Principal account on the network, with formatted numerical output and "Use my account" shortcut.
+- **⚡ Live Account Bar & Hero Banner**: 
+  - Authenticated Principal ID with **1-click Copy-to-Clipboard** (`✓ Copied` visual feedback).
+  - Live auto-updating available balance with manual sync action.
 
-```bash
-cd token/
-dfx help
-dfx config --help
+---
+
+## 🛠️ Architecture & Tech Stack
+
+```
+token/
+├── src/
+│   ├── token/                   # Backend Motoko Canister
+│   │   └── main.mo              # Token logic, balances, faucet, transfer, state persistence
+│   └── token_assets/            # Frontend Web3 dApp
+│       ├── assets/
+│       │   └── main.css         # Glassmorphic CSS design system & micro-interactions
+│       └── src/
+│           ├── components/
+│           │   ├── App.jsx      # Global state, balance syncing, and layout grid
+│           │   ├── Header.jsx   # Topbar, network badge, and 1-click copy principal
+│           │   ├── Faucet.jsx   # Faucet claim card with status badges & spinners
+│           │   ├── Transfer.jsx # Validated token transfer card with MAX & preset chips
+│           │   └── Balance.jsx  # Balance inspector with verified result card
+│           ├── index.html       # HTML entry with Google Fonts (Outfit & Inter)
+│           └── index.jsx        # Internet Identity auth initialization
+├── dfx.json                     # DFINITY canister configuration
+├── package.json                 # Dependencies & build scripts
+└── webpack.config.js            # Webpack 5 bundle configuration
 ```
 
-## Running the project locally
+- **Canister Engine**: Motoko, DFINITY Canister SDK (`dfx`)
+- **Frontend**: React 16+, Webpack 5, CSS3 Custom Properties
+- **Authentication**: `@dfinity/auth-client`, Internet Identity
+- **Agent Integration**: `@dfinity/agent`, `@dfinity/principal`, `@dfinity/candid`
 
-If you want to test your project locally, you can use the following commands:
+---
+
+## 💻 Getting Started (Local Development)
+
+### Prerequisites
+
+1. Install Node.js (v16+) & npm.
+2. Install the DFINITY Canister SDK:
+   ```bash
+   sh -ci "$(curl -fsSL https://sdk.dfinity.org/install.sh)"
+   ```
+
+### 1. Start the Local Internet Computer Replica
 
 ```bash
-# Starts the replica, running in the background
-dfx start --background
+dfx start --background --clean
+```
 
-# Deploys your canisters to the replica and generates your candid interface
+### 2. Deploy Canisters Locally
+
+```bash
 dfx deploy
 ```
 
-Once the job completes, your application will be available at `http://localhost:8000?canisterId={asset_canister_id}`.
+This compiles the Motoko canister `token`, generates Candid TypeScript/JavaScript bindings in `src/declarations/`, and builds the frontend asset canister `token_assets`.
 
-Additionally, if you are making frontend changes, you can start a development server with
+### 3. Run the Frontend Development Server
 
 ```bash
 npm start
 ```
 
-Which will start a server at `http://localhost:8080`, proxying API requests to the replica at port 8000.
+Open your browser and navigate to **`http://localhost:8080`** (or the webpack port indicated in terminal).
 
-### Note on frontend environment variables
+---
 
-If you are hosting frontend code somewhere without using DFX, you may need to make one of the following adjustments to ensure your project does not fetch the root key in production:
+## 🕹️ CLI Usage & Canister Methods
 
-- set`NODE_ENV` to `production` if you are using Webpack
-- use your own preferred method to replace `process.env.NODE_ENV` in the autogenerated declarations
-- Write your own `createActor` constructor
+You can interact with the token canister directly via `dfx` CLI:
+
+### 1. Check Owner / Account Balance
+
+```bash
+# Get your current principal
+OWNER_PRINCIPAL=$(dfx identity get-principal)
+echo "My Principal: $OWNER_PRINCIPAL"
+
+# Query balance
+dfx canister call token balanceOf "(principal \"$OWNER_PRINCIPAL\")"
+```
+
+### 2. Claim from Faucet
+
+```bash
+dfx canister call token payOut
+```
+
+### 3. Transfer Tokens
+
+```bash
+# Transfer 5,000 FRLX to a recipient principal
+RECIPIENT_ID="<recipient-principal-id>"
+dfx canister call token transfer "(principal \"$RECIPIENT_ID\", 5000)"
+```
+
+### 4. Query Token Metadata
+
+```bash
+# Query token symbol
+dfx canister call token getSymbol
+
+# Query token name
+dfx canister call token getName
+
+# Query total supply
+dfx canister call token getTotalSupply
+```
+
+---
+
+## 🌐 Deploying to the Live Internet Computer (Mainnet)
+
+To deploy to the public Internet Computer network:
+
+```bash
+# 1. Deploy all canisters to mainnet
+dfx deploy --network ic
+
+# 2. Get the frontend canister ID
+dfx canister --network ic id token_assets
+
+# 3. Access your live dApp
+# URL: https://<canister-id>.raw.ic0.app
+```
+
+---
+
+## 📄 License
+
+MIT © [FronLex Protocol](https://internetcomputer.org)

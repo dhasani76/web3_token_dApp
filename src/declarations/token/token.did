@@ -1,0 +1,9 @@
+service : {
+  balanceOf: (principal) -> (nat) query;
+  getName: () -> (text) query;
+  getSymbol: () -> (text) query;
+  getTotalSupply: () -> (nat) query;
+  hasClaimed: (principal) -> (bool) query;
+  payOut: () -> (text);
+  transfer: (principal, nat) -> (text);
+}
